@@ -15,10 +15,10 @@ object DateLabel {
         canvas.drawText(text, x * w, y * h, paint(w, percent))
     }
 
-    /** Lock screens have a large clock at the top, so the date goes centred beneath it. */
+    /** Lock-screen clocks can reach past the middle of the screen, so the date goes well below them. */
     fun drawOnLock(canvas: Canvas, w: Float, h: Float, text: String, percent: Int) {
         val paint = paint(w, percent).apply { textAlign = Paint.Align.CENTER }
-        canvas.drawText(text, w / 2, h * 0.36f, paint)
+        canvas.drawText(text, w / 2, h * 0.74f, paint)
     }
 
     private fun paint(w: Float, percent: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
