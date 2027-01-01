@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">خلفية هجرية</string>
+    <string name="preview_description">معاينة خلفية اليوم مع التاريخ الهجري</string>
+    <string name="daily_switch">غيّر الخلفية كل يوم</string>
+    <string name="target_home">الرئيسية</string>
+    <string name="target_lock">القفل</string>
+    <string name="target_both">الاثنتان</string>
+    <string name="adjust_label">تعديل التاريخ (أيام)</string>
+    <string name="adjust_minus">إنقاص يوم</string>
+    <string name="adjust_plus">زيادة يوم</string>
+    <string name="another">تصميم آخر</string>
+    <string name="applied">تم تغيير الخلفية</string>
+    <string name="failed">تعذّر تغيير الخلفية على هذا الجهاز</string>
+</resources>
