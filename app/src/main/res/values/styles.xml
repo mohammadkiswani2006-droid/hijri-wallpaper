@@ -2,6 +2,7 @@
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorAccent">@color/gold</item>
+        <item name="android:colorButtonNormal">#24504A</item>
         <item name="android:colorControlHighlight">#33E8C77A</item>
         <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

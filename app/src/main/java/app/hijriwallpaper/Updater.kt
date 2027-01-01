@@ -1,5 +1,6 @@
 package app.hijriwallpaper
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.app.WallpaperManager
@@ -8,10 +9,12 @@ import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Point
 import android.hardware.display.DisplayManager
+import android.os.Build
 import android.util.Log
 import android.view.Display
 import java.time.LocalDate
@@ -85,7 +88,11 @@ object Updater {
         val h = background.height.toFloat()
         fun set(flag: Int, drawDate: (Canvas) -> Unit): Int {
             val bitmap = background.copy(Bitmap.Config.ARGB_8888, true)
-            drawDate(Canvas(bitmap))
+            val canvas = Canvas(bitmap)
+            // Undo the enlargement, so the date ends up where the preview showed it.
+            val shrink = 1 / systemZoom()
+            canvas.scale(shrink, shrink, w / 2, h / 2)
+            drawDate(canvas)
             Marker.stamp(bitmap)
             return manager.setBitmap(bitmap, null, true, flag)
         }
@@ -129,6 +136,15 @@ object Updater {
                     .build(),
             )
         }
+    }
+
+    /** Many phones show the wallpaper slightly enlarged around its middle, usually by 10%. */
+    @SuppressLint("DiscouragedApi") // Android has no public way to ask for this.
+    private fun systemZoom(): Float {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return 1f
+        val system = Resources.getSystem()
+        val id = system.getIdentifier("config_wallpaperMaxScale", "dimen", "android")
+        return if (id == 0) 1f else system.getFloat(id).coerceIn(1f, 1.5f)
     }
 
     fun screenSize(context: Context): Point {

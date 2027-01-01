@@ -1,4 +1,4 @@
-"""Drives the app on an emulator: picks a picture, rolls the clock past midnight, then tries the daily designs."""
+"""Drives the app on an emulator: every screen, the midnight change, each date style and the reminder."""
 import datetime
 import pathlib
 import re
@@ -15,6 +15,16 @@ SHOTS.mkdir(exist_ok=True)
 
 def adb(*args, check=True):
     return subprocess.run(["adb", *args], check=check, capture_output=True).stdout
+
+
+def adb_retry(*args):
+    """For setup steps, which can fail while a new emulator is still settling."""
+    for _ in range(10):
+        result = subprocess.run(["adb", *args], capture_output=True)
+        if result.returncode == 0:
+            return
+        time.sleep(3)
+    sys.exit(f"adb {args[0]} keeps failing: {result.stderr.decode(errors='replace')}")
 
 
 def shell(command, check=True):
@@ -81,18 +91,18 @@ def wait_for_wallpapers(count):
     sys.exit(f"expected {count} wallpapers, log has {wallpapers_set()}")
 
 
-adb("root")
+adb_retry("root")
 time.sleep(3)
-adb("wait-for-device")
-shell("settings put global auto_time 0")
-shell("locksettings set-disabled false")
-adb("install", "-r", APK)
-adb("logcat", "-c")
+adb_retry("wait-for-device")
+adb_retry("shell", "settings put global auto_time 0")
+adb_retry("shell", "locksettings set-disabled false")
+adb_retry("install", "-r", APK)
+adb_retry("logcat", "-c")
 
 # The battery prompt is the system's own screen; answer it in advance.
 shell("dumpsys deviceidle whitelist +app.hijriwallpaper")
 make_photo(pathlib.Path("photo.png"))
-adb("push", "photo.png", "/sdcard/Pictures/photo.png")
+adb_retry("push", "photo.png", "/sdcard/Pictures/photo.png")
 shell("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/photo.png")
 time.sleep(5)
 

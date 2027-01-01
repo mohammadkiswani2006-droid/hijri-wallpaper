@@ -42,7 +42,7 @@ class HomeMock(context: Context) {
         const val DATE_BASELINE = 163
 
         /** Just past the end of that date, in dp from the left. */
-        const val DATE_END = 142
+        const val DATE_END = 164
         private val APPS = listOf("Phone", "Messages", "Camera", "Photos", "Maps", "Music", "Calendar", "Settings")
     }
 }
