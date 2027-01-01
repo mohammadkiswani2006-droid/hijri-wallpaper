@@ -76,19 +76,19 @@ class PreviewView(context: Context, attrs: AttributeSet?) : View(context, attrs)
             canvas.drawBitmap(shot, null, screen, bitmapPaint)
         } else {
             picture?.let { canvas.drawBitmap(it, null, screen, bitmapPaint) }
-            if (editing) mock.draw(canvas, w, h)
+            if (editing) mock.draw(canvas, h)
         }
 
-        val text = Updater.dateText(settings)
-        DateLabel.drawOnHome(canvas, w, h, text, style)
+        val day = Updater.today(settings)
+        DateLabel.drawOnHome(canvas, w, h, day, style)
         if (!editing) return
 
         val pad = w * 0.015f
-        val box = DateLabel.bounds(w, h, text, style).apply { inset(-pad, -pad / 2) }
+        val box = DateLabel.bounds(w, h, day, style).apply { inset(-pad, -pad / 2) }
         linePaint.pathEffect = dashes
         canvas.drawRoundRect(box, pad, pad, linePaint)
         linePaint.pathEffect = null
-        if (snappedY) canvas.drawLine(0f, box.bottom, w, box.bottom, linePaint)
+        if (snappedY) canvas.drawLine(0f, style.y * h + pad / 2, w, style.y * h + pad / 2, linePaint)
         if (snappedX) canvas.drawLine(w / 2, 0f, w / 2, h, linePaint)
     }
 
@@ -125,22 +125,27 @@ class PreviewView(context: Context, attrs: AttributeSet?) : View(context, attrs)
 
     /** Pulls the date onto the Gregorian date's line, or the middle of the screen, when close. */
     private fun snap() {
-        val textWidth = DateLabel.bounds(width.toFloat(), height.toFloat(), Updater.dateText(settings), style).width()
-        val middle = (1 - textWidth / width) / 2
+        val middle = (1 - box(style).width() / width) / 2
+        val dateLine = HomeMock.DATE_BASELINE * resources.displayMetrics.density / height
         val nearX = abs(rawX - middle) < 0.015f
-        val nearY = screenshot == null && abs(rawY - HomeMock.DATE_LINE) < 0.008f
+        val nearY = screenshot == null && abs(rawY - dateLine) < 0.008f
         if ((nearX && !snappedX) || (nearY && !snappedY)) {
             performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         }
         snappedX = nearX
         snappedY = nearY
-        style = style.copy(x = if (nearX) middle else rawX, y = if (nearY) HomeMock.DATE_LINE else rawY)
+        style = style.copy(x = if (nearX) middle else rawX, y = if (nearY) dateLine else rawY)
     }
 
     private fun keepOnScreen(style: DateStyle): DateStyle {
         if (width == 0) return style
-        val textWidth = DateLabel.bounds(width.toFloat(), height.toFloat(), Updater.dateText(settings), style).width()
-        val right = (1 - textWidth / width - 0.01f).coerceAtLeast(0.01f)
-        return style.copy(x = style.x.coerceIn(0.01f, right), y = style.y.coerceIn(0.04f, 0.97f))
+        val box = box(style.copy(x = 0f, y = 0f))
+        val right = (1 - box.width() / width - 0.01f).coerceAtLeast(0.01f)
+        val top = 0.03f - box.top / height
+        val bottom = (0.98f - box.bottom / height).coerceAtLeast(top)
+        return style.copy(x = style.x.coerceIn(0.01f, right), y = style.y.coerceIn(top, bottom))
     }
+
+    private fun box(style: DateStyle) =
+        DateLabel.bounds(width.toFloat(), height.toFloat(), Updater.today(settings), style)
 }

@@ -13,23 +13,30 @@ import android.os.Build
 import java.io.File
 import kotlin.math.max
 
-/** Pictures the user has picked, kept as clean copies cropped to the screen. */
+/** Pictures kept as clean copies cropped to the screen; each day's date goes on a fresh copy. */
 object Photo {
-    /** The user's own wallpaper; each day's date goes on a fresh copy of it. */
-    const val BACKGROUND = "photo.png"
+    /** Picked by the user from the gallery. */
+    const val PICKED = "photo.png"
+
+    /** Copied from a wallpaper set by another app. */
+    const val FOLLOWED = "followed.png"
 
     /** A screenshot of the user's home screen, only used to help place the date. */
     const val SCREENSHOT = "screenshot.png"
 
     fun load(context: Context, name: String): Bitmap? = BitmapFactory.decodeFile(File(context.filesDir, name).path)
 
+    fun exists(context: Context, name: String) = File(context.filesDir, name).exists()
+
     fun delete(context: Context, name: String) {
         File(context.filesDir, name).delete()
     }
 
     /** Copies the picture at [uri], cropped to fill a screen of [size]. Throws if it is unreadable. */
-    fun save(context: Context, uri: Uri, size: Point, name: String) {
-        val source = decode(context, uri, size)
+    fun save(context: Context, uri: Uri, size: Point, name: String) =
+        store(context, decode(context, uri, size), size, name)
+
+    fun store(context: Context, source: Bitmap, size: Point, name: String) {
         val scale = max(size.x / source.width.toFloat(), size.y / source.height.toFloat())
         val w = source.width * scale
         val h = source.height * scale

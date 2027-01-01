@@ -1,249 +1,173 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="rtl">
-
-    <app.hijriwallpaper.PreviewView
-        android:id="@+id/preview"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/preview_description" />
+    android:fillViewport="true"
+    android:layoutDirection="rtl"
+    android:scrollbars="none">
 
     <LinearLayout
-        android:id="@+id/panel"
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@drawable/panel"
         android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="16dp">
+        android:paddingBottom="24dp">
 
-        <Switch
-            android:id="@+id/enabled"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="@string/enabled_switch"
-            android:textSize="17sp" />
+            android:layout_height="wrap_content">
 
-        <Switch
-            android:id="@+id/daily"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="@string/daily_switch"
-            android:textSize="17sp" />
+            <ImageView
+                android:id="@+id/cover"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:importantForAccessibility="no" />
 
-        <RadioGroup
-            android:id="@+id/target"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:orientation="horizontal">
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="140dp"
+                android:layout_gravity="bottom"
+                android:background="@drawable/cover_fade" />
 
-            <RadioButton
-                android:id="@+id/target_both"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="@string/target_both" />
-
-            <RadioButton
-                android:id="@+id/target_home"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="@string/target_home" />
-
-            <RadioButton
-                android:id="@+id/target_lock"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="@string/target_lock" />
-        </RadioGroup>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:fontFamily="serif"
+                android:gravity="center"
+                android:text="@string/app_name"
+                android:textColor="@color/gold"
+                android:textSize="40sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp">
 
             <TextView
-                android:layout_width="0dp"
+                android:id="@+id/weekday"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/adjust_label"
-                android:textColor="@android:color/white"
-                android:textSize="15sp" />
-
-            <Button
-                android:id="@+id/minus"
-                style="@android:style/Widget.Material.Button.Borderless"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@string/adjust_minus"
-                android:text="−"
-                android:textSize="22sp" />
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:textColor="@color/muted"
+                android:textSize="17sp" />
 
             <TextView
-                android:id="@+id/adjust_value"
-                android:layout_width="40dp"
+                android:id="@+id/hijri"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textColor="@android:color/white"
-                android:textDirection="ltr"
-                android:textSize="18sp" />
-
-            <Button
-                android:id="@+id/plus"
-                style="@android:style/Widget.Material.Button.Borderless"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@string/adjust_plus"
-                android:text="+"
-                android:textSize="22sp" />
-        </LinearLayout>
-
-        <Button
-            android:id="@+id/place_button"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:text="@string/place_date"
-            android:textSize="17sp" />
-
-        <Button
-            android:id="@+id/background_button"
-            style="@android:style/Widget.Material.Button.Colored"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:textColor="#0B1420"
-            android:textSize="17sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/placing"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@drawable/panel"
-        android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="12dp"
-        android:visibility="gone">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="@string/drag_hint"
-            android:textColor="@android:color/white"
-            android:textSize="15sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layoutDirection="ltr"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/left"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/move_left"
-                android:text="←"
-                android:textSize="20sp" />
-
-            <Button
-                android:id="@+id/up"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/move_up"
-                android:text="↑"
-                android:textSize="20sp" />
-
-            <Button
-                android:id="@+id/down"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/move_down"
-                android:text="↓"
-                android:textSize="20sp" />
-
-            <Button
-                android:id="@+id/right"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/move_right"
-                android:text="→"
-                android:textSize="20sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+                android:textColor="@color/text"
+                android:textSize="32sp"
+                android:textStyle="bold" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/gregorian"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:labelFor="@id/size"
-                android:text="@string/size_label"
-                android:textColor="@android:color/white"
+                android:gravity="center"
+                android:textColor="@color/muted"
                 android:textSize="15sp" />
 
-            <SeekBar
-                android:id="@+id/size"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:max="120" />
+            <TextView
+                android:id="@+id/notice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/notice"
+                android:padding="14dp"
+                android:textColor="@color/text"
+                android:textSize="15sp"
+                android:visibility="gone" />
 
-            <Switch
-                android:id="@+id/bold"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:text="@string/bold"
-                android:textSize="15sp" />
-        </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/screenshot_button"
-            style="@android:style/Widget.Material.Button.Borderless"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:textSize="15sp" />
+                <Button
+                    android:id="@+id/wallpaper_button"
+                    style="@android:style/Widget.Material.Button.Colored"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:text="@string/open_wallpaper"
+                    android:textColor="@color/background"
+                    android:textSize="16sp" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+                <Button
+                    android:id="@+id/calendar_button"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:text="@string/open_calendar"
+                    android:textColor="@color/text"
+                    android:textSize="16sp" />
+            </LinearLayout>
 
-            <Button
-                android:id="@+id/confirm"
-                style="@android:style/Widget.Material.Button.Colored"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="2"
-                android:text="@string/confirm"
-                android:textColor="#0B1420"
-                android:textSize="17sp" />
+            <LinearLayout style="@style/Card">
 
-            <Button
-                android:id="@+id/cancel"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:text="@string/cancel"
-                android:textSize="17sp" />
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="@string/hadith_title" />
+
+                <TextView
+                    android:id="@+id/hadith"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="serif"
+                    android:lineSpacingMultiplier="1.25"
+                    android:textColor="@color/text"
+                    android:textIsSelectable="true"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:id="@+id/hadith_source"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/muted"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="@string/occasions_title" />
+
+                <LinearLayout
+                    android:id="@+id/occasions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <Switch
+                    android:id="@+id/reminder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/reminder_switch"
+                    android:textColor="@color/text"
+                    android:textSize="17sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/reminder_detail"
+                    android:textColor="@color/muted"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-</FrameLayout>
+</ScrollView>

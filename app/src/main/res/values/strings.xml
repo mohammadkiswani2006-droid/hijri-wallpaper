@@ -1,31 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">خلفية هجرية</string>
+    <string name="app_name">الأثر النبوي</string>
+
+    <!-- Front page -->
+    <string name="open_wallpaper">الخلفية والتاريخ</string>
+    <string name="open_calendar">التقويم الهجري</string>
+    <string name="hadith_title">حديث اليوم</string>
+    <string name="quoted">«%1$s»</string>
+    <string name="occasions_title">المناسبات القادمة</string>
+    <string name="reminder_switch">تذكير بالصيام</string>
+    <string name="reminder_detail">إشعار واحد الساعة 8 مساءً قبل الاثنين والخميس والأيام البيض وعاشوراء ويوم عرفة.</string>
+    <string name="reminder_channel">تذكير بالصيام</string>
+    <string name="reminder_title">غدًا يوم صيام مستحب</string>
+
+    <!-- Calendar -->
+    <string name="month_title">%1$s %2$d</string>
+    <string name="month_span">من %1$s إلى %2$s</string>
+    <string name="day_detail">%1$s %2$d %3$s</string>
+    <string name="previous">السابق</string>
+    <string name="today">اليوم</string>
+    <string name="next">التالي</string>
+
+    <!-- Wallpaper -->
     <string name="preview_description">معاينة الخلفية مع التاريخ الهجري</string>
-    <string name="drag_hint">اسحب من أي مكان على الشاشة لتحريك التاريخ</string>
-    <string name="enabled_switch">أظهر التاريخ الهجري</string>
-    <string name="daily_switch">غيّر الخلفية كل يوم (اختياري)</string>
+    <string name="enabled_switch">أظهر التاريخ الهجري على الخلفية</string>
+    <string name="source_follow">خلفيات Olauncher أو أي تطبيق ثانٍ</string>
+    <string name="source_photo">صورة ثابتة من المعرض</string>
+    <string name="source_design">تصميم جديد كل يوم من التطبيق</string>
     <string name="target_home">الرئيسية</string>
     <string name="target_lock">القفل</string>
     <string name="target_both">الاثنتان</string>
-    <string name="place_date">حدّد مكان التاريخ وشكله</string>
-    <string name="move_left">تحريك لليسار</string>
-    <string name="move_right">تحريك لليمين</string>
-    <string name="move_up">تحريك لفوق</string>
-    <string name="move_down">تحريك لتحت</string>
-    <string name="bold">عريض</string>
-    <string name="use_screenshot">اعرض لقطة من شاشتي الحقيقية</string>
-    <string name="remove_screenshot">أزل لقطة الشاشة</string>
-    <string name="confirm">تأكيد المكان</string>
-    <string name="cancel">إلغاء</string>
-    <string name="size_label">حجم الخط</string>
     <string name="adjust_label">صحّح التاريخ إذا فرق يوماً</string>
     <string name="adjust_minus">إنقاص يوم</string>
     <string name="adjust_plus">زيادة يوم</string>
     <string name="another">تصميم آخر</string>
     <string name="pick_photo">اختر صورة خلفيتك</string>
     <string name="change_photo">غيّر صورة الخلفية</string>
+    <string name="check_now">حدّث من الخلفية الحالية</string>
+    <string name="give_access">اسمح بقراءة الخلفية</string>
+    <string name="set_again">أعد وضع خلفيتي</string>
     <string name="applied">تم تحديث الخلفية</string>
-    <string name="failed">تعذّر تغيير الخلفية على هذا الجهاز</string>
     <string name="photo_failed">تعذّر فتح هذه الصورة</string>
+    <string name="no_screen">هذا الإعداد غير متوفر على تلفونك</string>
+
+    <string name="access_title">السماح بقراءة الخلفية</string>
+    <string name="access_message">حتى يكتب التطبيق التاريخ على خلفية Olauncher، يحتاج أن يقرأها أولاً. أندرويد يسمح بذلك فقط مع إذن «الوصول إلى كل الملفات».\n\nالتطبيق يستخدم الإذن لقراءة الخلفية فقط، وليس لديه إذن إنترنت ليرسل أي شيء.</string>
+    <string name="access_open">افتح الإعدادات</string>
+
+    <string name="status_needs_photo">اختر صورة حتى يُكتب التاريخ عليها.</string>
+    <string name="status_needs_access">يحتاج التطبيق إذنًا لقراءة خلفية Olauncher.</string>
+    <string name="status_waiting">بانتظار خلفية جديدة من Olauncher. لتحصل عليها الآن، أطفئ «تحديث الخلفية يوميًا» في إعداداته ثم شغّله.</string>
+    <string name="status_live">الخلفية الحالية متحركة ولا يمكن الكتابة عليها. اختر خلفية ثابتة.</string>
+    <string name="status_replaced">تطبيق آخر غيّر الخلفية، فاختفى التاريخ الهجري.</string>
+    <string name="status_failed">تعذّر تغيير الخلفية على هذا الجهاز.</string>
+
+    <!-- Placing the date -->
+    <string name="place_date">حدّد مكان التاريخ وشكله</string>
+    <string name="drag_hint">اسحب من أي مكان على الشاشة لتحريك التاريخ</string>
+    <string name="layout_stacked">اليوم والشهر، وتحتهما السنة</string>
+    <string name="layout_one_line">سطر واحد</string>
+    <string name="layout_weekday">اسم اليوم، وتحته التاريخ</string>
+    <string name="layout_big_day">رقم كبير، وبجانبه الشهر والسنة</string>
+    <string name="layout_words">التاريخ بالكلمات</string>
+    <string name="layout_numbers">أرقام فقط</string>
+    <string name="move_left">تحريك لليسار</string>
+    <string name="move_right">تحريك لليمين</string>
+    <string name="move_up">تحريك لفوق</string>
+    <string name="move_down">تحريك لتحت</string>
+    <string name="bold">عريض</string>
+    <string name="size_label">حجم الخط</string>
+    <string name="use_screenshot">اعرض لقطة من شاشتي الحقيقية</string>
+    <string name="remove_screenshot">أزل لقطة الشاشة</string>
+    <string name="confirm">تأكيد المكان</string>
+    <string name="cancel">إلغاء</string>
 </resources>

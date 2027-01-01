@@ -13,6 +13,7 @@ class DayChangeReceiver : BroadcastReceiver() {
         thread {
             try {
                 Updater.schedule(app)
+                Reminder.schedule(app)
                 Updater.update(app)
             } finally {
                 pending.finish()

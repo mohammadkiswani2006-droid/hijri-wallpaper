@@ -20,58 +20,85 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.max
 import kotlin.math.min
 
+/** How things stand after trying to set the wallpaper. */
+enum class Status { OFF, OK, NEEDS_PHOTO, NEEDS_ACCESS, WAITING, LIVE_WALLPAPER, REPLACED, FAILED }
+
 /** Puts today's date on the wallpaper and keeps the next update scheduled. */
 object Updater {
-    private const val TAG = "HijriWallpaper"
+    const val TAG = "HijriWallpaper"
     private const val JOB_ID = 1
 
-    fun dateText(settings: Settings): String = Hijri.of(LocalDate.now(), settings.adjustment).text
+    fun today(settings: Settings) = Day(LocalDate.now(), settings.adjustment)
 
-    /** The wallpaper without the date, or null if the user still has to pick a picture. Slow. */
+    /** The wallpaper without the date, or null if there is none yet. Slow. */
     fun background(context: Context): Bitmap? {
         val settings = Settings(context)
-        if (!settings.dailyDesign) return Photo.load(context, Photo.BACKGROUND)
-        val size = screenSize(context)
-        val design = Design.of(LocalDate.now().toEpochDay(), settings.skipped)
-        return Artist(size.x.toFloat(), size.y.toFloat(), design).draw()
+        return when (settings.source) {
+            Source.FOLLOW -> Photo.load(context, Photo.FOLLOWED)
+            Source.PHOTO -> Photo.load(context, Photo.PICKED)
+            Source.DESIGN -> {
+                val size = screenSize(context)
+                val design = Design.of(LocalDate.now().toEpochDay(), settings.skipped)
+                Artist(size.x.toFloat(), size.y.toFloat(), design).draw()
+            }
+        }
     }
 
-    /** Sets today's wallpaper unless it is already set. Returns false only if it failed. Slow. */
+    /** Sets today's wallpaper unless it is already set. Slow. */
     @Synchronized
-    fun update(context: Context): Boolean {
+    fun update(context: Context): Status {
         val settings = Settings(context)
-        if (!settings.enabled) return true
-        val picture = if (settings.dailyDesign) "design${settings.skipped}" else "photo${settings.photoVersion}"
-        val wanted = with(settings) {
-            listOf(LocalDate.now(), picture, adjustment, target, dateStyle.key).joinToString("|")
-        }
-        if (settings.applied == wanted) return true
-
-        val manager = WallpaperManager.getInstance(context)
-        if (!manager.isWallpaperSupported || !manager.isSetWallpaperAllowed) return false
+        if (!settings.enabled) return Status.OFF
         return try {
-            val background = background(context) ?: return false
-            val text = dateText(settings)
-            val w = background.width.toFloat()
-            val h = background.height.toFloat()
-            var set = true
-            if (settings.target and WallpaperManager.FLAG_SYSTEM != 0) {
-                val home = background.copy(Bitmap.Config.ARGB_8888, true)
-                DateLabel.drawOnHome(Canvas(home), w, h, text, settings.dateStyle)
-                set = manager.setBitmap(home, null, true, WallpaperManager.FLAG_SYSTEM) != 0
-            }
-            if (settings.target and WallpaperManager.FLAG_LOCK != 0) {
-                val lock = background.copy(Bitmap.Config.ARGB_8888, true)
-                DateLabel.drawOnLock(Canvas(lock), w, h, text, settings.dateStyle)
-                set = manager.setBitmap(lock, null, true, WallpaperManager.FLAG_LOCK) != 0 && set
-            }
-            if (set) settings.applied = wanted
-            Log.i(TAG, "wallpaper $wanted set=$set")
-            set
+            apply(context, settings)
         } catch (e: Exception) {
             Log.e(TAG, "could not set wallpaper", e)
-            false
+            Status.FAILED
         }
+    }
+
+    private fun apply(context: Context, settings: Settings): Status {
+        val manager = WallpaperManager.getInstance(context)
+        if (!manager.isWallpaperSupported || !manager.isSetWallpaperAllowed) return Status.FAILED
+        val follow = settings.source == Source.FOLLOW
+        if (follow) Follow.capture(context, settings)?.let { return it }
+
+        val onHome = settings.target and WallpaperManager.FLAG_SYSTEM != 0
+        val onLock = settings.target and WallpaperManager.FLAG_LOCK != 0
+        val picture = if (settings.source == Source.DESIGN) settings.skipped else settings.photoVersion
+        val wanted = with(settings) {
+            listOf(LocalDate.now(), "$source$picture", adjustment, target, dateStyle.key).joinToString("|")
+        }
+        // An app that changes the wallpaper sets the two screens one after the other, so the lock
+        // screen can be replaced just after this app has already dealt with the home screen.
+        val replaced = onHome && manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM) != settings.homeId ||
+            onLock && manager.getWallpaperId(WallpaperManager.FLAG_LOCK) != settings.lockId
+        if (settings.applied == wanted) {
+            if (!replaced) return Status.OK
+            // With a fixed picture or a design, leave alone what the user may have chosen elsewhere.
+            if (!follow) return Status.REPLACED
+        }
+
+        val background = background(context) ?: return Status.NEEDS_PHOTO
+        val day = today(settings)
+        val w = background.width.toFloat()
+        val h = background.height.toFloat()
+        fun set(flag: Int, drawDate: (Canvas) -> Unit): Int {
+            val bitmap = background.copy(Bitmap.Config.ARGB_8888, true)
+            drawDate(Canvas(bitmap))
+            Marker.stamp(bitmap)
+            return manager.setBitmap(bitmap, null, true, flag)
+        }
+        if (onHome) {
+            settings.homeId = set(WallpaperManager.FLAG_SYSTEM) { DateLabel.drawOnHome(it, w, h, day, settings.dateStyle) }
+        }
+        if (onLock) {
+            settings.lockId = set(WallpaperManager.FLAG_LOCK) { DateLabel.drawOnLock(it, w, h, day, settings.dateStyle) }
+        }
+        val ok = (!onHome || settings.homeId != 0) && (!onLock || settings.lockId != 0)
+        if (ok) settings.applied = wanted
+        Log.i(TAG, "wallpaper $wanted set=$ok")
+        return if (ok) Status.OK else Status.FAILED
     }
 
     /** Starts or stops the daily update to match the settings. */
@@ -90,11 +117,14 @@ object Updater {
         val midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, midnight + 5_000, alarm)
 
-        // Safety net for phones whose battery saver drops alarms.
-        if (jobs.getPendingJob(JOB_ID) == null) {
+        // A safety net for phones whose battery saver drops alarms. It is also how a wallpaper set
+        // by another app is noticed, since Android does not tell apps about that.
+        val minutes = if (Settings(context).source == Source.FOLLOW) 15L else 180L
+        val period = TimeUnit.MINUTES.toMillis(minutes)
+        if (jobs.getPendingJob(JOB_ID)?.intervalMillis != period) {
             jobs.schedule(
                 JobInfo.Builder(JOB_ID, ComponentName(context, BackupJobService::class.java))
-                    .setPeriodic(TimeUnit.HOURS.toMillis(3))
+                    .setPeriodic(period)
                     .setPersisted(true)
                     .build(),
             )
