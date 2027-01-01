@@ -20,17 +20,15 @@ class HijriTest {
     }
 
     @Test
-    fun `adjustment moves the hijri date but not the weekday`() {
+    fun `adjustment moves the date across a month boundary`() {
         val date = LocalDate.parse("2025-03-01")
-        val adjusted = Hijri.of(date, 1)
-        assertEquals(2, adjusted.day)
-        assertEquals("السبت", adjusted.weekday)
+        assertEquals(2, Hijri.of(date, 1).day)
         assertEquals(8, Hijri.of(date, -1).month)
     }
 
     @Test
-    fun `digits are written in Arabic`() {
-        assertEquals("١٤٤٨", Hijri.arabicDigits("1448"))
+    fun `text uses English digits`() {
+        assertEquals("1 رمضان 1446", Hijri.of(LocalDate.parse("2025-03-01")).text)
     }
 
     @Test

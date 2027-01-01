@@ -7,3 +7,4 @@ local.properties
 *.keystore
 shots/
 .DS_Store
+photo.png

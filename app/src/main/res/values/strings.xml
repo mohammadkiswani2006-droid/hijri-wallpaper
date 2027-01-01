@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">خلفية هجرية</string>
-    <string name="preview_description">معاينة خلفية اليوم مع التاريخ الهجري</string>
-    <string name="daily_switch">غيّر الخلفية كل يوم</string>
+    <string name="preview_description">معاينة الخلفية مع التاريخ الهجري</string>
+    <string name="drag_hint">اسحب التاريخ بإصبعك لتغيير مكانه</string>
+    <string name="enabled_switch">أظهر التاريخ الهجري</string>
+    <string name="daily_switch">غيّر الخلفية كل يوم (اختياري)</string>
     <string name="target_home">الرئيسية</string>
     <string name="target_lock">القفل</string>
     <string name="target_both">الاثنتان</string>
-    <string name="adjust_label">تعديل التاريخ (أيام)</string>
+    <string name="size_label">حجم الخط</string>
+    <string name="adjust_label">صحّح التاريخ إذا فرق يوماً</string>
     <string name="adjust_minus">إنقاص يوم</string>
     <string name="adjust_plus">زيادة يوم</string>
     <string name="another">تصميم آخر</string>
-    <string name="applied">تم تغيير الخلفية</string>
+    <string name="pick_photo">اختر صورة خلفيتك</string>
+    <string name="change_photo">غيّر صورة الخلفية</string>
+    <string name="applied">تم تحديث الخلفية</string>
     <string name="failed">تعذّر تغيير الخلفية على هذا الجهاز</string>
+    <string name="photo_failed">تعذّر فتح هذه الصورة</string>
 </resources>

@@ -8,7 +8,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
-import android.graphics.Typeface
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.cos
@@ -16,7 +15,7 @@ import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Draws one wallpaper: a gradient, an Islamic-art pattern, and the Hijri date on top. */
+/** Draws one background: a gradient with an Islamic-art pattern on it. */
 class Artist(private val w: Float, private val h: Float, private val design: Design) {
 
     private class Palette(top: String, bottom: String, accent: String) {
@@ -34,7 +33,7 @@ class Artist(private val w: Float, private val h: Float, private val design: Des
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    fun draw(date: Hijri): Bitmap {
+    fun draw(): Bitmap {
         val bitmap = Bitmap.createBitmap(w.toInt(), h.toInt(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val sky = Paint().apply {
@@ -49,8 +48,6 @@ class Artist(private val w: Float, private val h: Float, private val design: Des
             4 -> hexagons(canvas)
             else -> arches(canvas)
         }
-        shadeBehindText(canvas)
-        drawDate(canvas, date)
         return bitmap
     }
 
@@ -104,14 +101,14 @@ class Artist(private val w: Float, private val h: Float, private val design: Des
         }
     }
 
-    /** Nested rotating stars spreading from behind the date. */
+    /** Nested rotating stars spreading over the screen. */
     private fun rosette(canvas: Canvas) {
         val points = intArrayOf(8, 10, 12, 16)[random.nextInt(4)]
         val cx = w / 2
-        val cy = h * TEXT_CENTER
+        val cy = h * ROSETTE_CENTER
         val step = w * 0.11f
-        val rings = (hypot(w / 2, h * (1 - TEXT_CENTER)) / step).toInt() + 1
-        for (i in rings downTo 2) {
+        val rings = (hypot(w / 2, h * (1 - ROSETTE_CENTER)) / step).toInt() + 1
+        for (i in rings downTo 1) {
             val radius = i * step
             val path = star(cx, cy, radius * 1.12f, radius * 0.86f, points, if (i % 2 == 0) 0.0 else PI / points)
             fill.color = tint(palette.accent, 10)
@@ -180,7 +177,7 @@ class Artist(private val w: Float, private val h: Float, private val design: Des
         }
     }
 
-    /** Mihrab-like arches, one inside the other, with hanging lanterns. */
+    /** Mihrab-like arches, one inside the other, and a lantern. */
     private fun arches(canvas: Canvas) {
         val count = 6 + random.nextInt(3)
         for (i in 0 until count) {
@@ -191,9 +188,8 @@ class Artist(private val w: Float, private val h: Float, private val design: Des
             stroke.color = tint(palette.accent, 70 + (110 * t).toInt())
             canvas.drawPath(path, stroke)
         }
-        for (side in intArrayOf(-1, 1)) {
-            lantern(canvas, w / 2 + side * w * 0.36f, h * (0.13f + random.nextFloat() * 0.07f), w * 0.045f)
-        }
+        // On the right only: the clock and date are usually at the top left.
+        lantern(canvas, w * 0.86f, h * (0.07f + random.nextFloat() * 0.04f), w * 0.045f)
     }
 
     // endregion
@@ -210,8 +206,9 @@ class Artist(private val w: Float, private val h: Float, private val design: Des
             )
         }
         val r = w * (0.07f + random.nextFloat() * 0.035f)
-        val x = w * (if (random.nextBoolean()) 0.22f else 0.78f)
-        val y = h * (0.15f + random.nextFloat() * 0.05f)
+        // Top right, clear of the clock and date.
+        val x = w * 0.82f
+        val y = h * (0.10f + random.nextFloat() * 0.03f)
         val moon = Path().apply { addCircle(x, y, r, Path.Direction.CW) }
         val bite = Path().apply { addCircle(x + r * 0.42f, y - r * 0.12f, r * 0.84f, Path.Direction.CW) }
         moon.op(bite, Path.Op.DIFFERENCE)
@@ -299,42 +296,6 @@ class Artist(private val w: Float, private val h: Float, private val design: Des
     }
 
     // endregion
-    // region date
-
-    private fun shadeBehindText(canvas: Canvas) {
-        val shade = blend(palette.top, Color.BLACK, 0.55f)
-        val paint = Paint().apply {
-            shader = RadialGradient(
-                w / 2, h * TEXT_CENTER, w * 0.62f,
-                intArrayOf(tint(shade, 235), tint(shade, 190), tint(shade, 0)),
-                floatArrayOf(0f, 0.5f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-        }
-        canvas.drawRect(0f, 0f, w, h, paint)
-    }
-
-    private fun drawDate(canvas: Canvas, date: Hijri) {
-        val cy = h * TEXT_CENTER
-        line(canvas, date.weekday, cy - w * 0.235f, 0.062f, tint(Color.WHITE, 225))
-        line(canvas, Hijri.arabicDigits(date.day.toString()), cy + w * 0.035f, 0.27f, palette.accent)
-        line(canvas, date.monthName, cy + w * 0.185f, 0.105f, Color.WHITE)
-        line(canvas, Hijri.arabicDigits(date.year.toString()) + " هـ", cy + w * 0.285f, 0.062f, tint(Color.WHITE, 225))
-        line(canvas, date.gregorian, cy + w * 0.365f, 0.036f, tint(Color.WHITE, 170))
-    }
-
-    private fun line(canvas: Canvas, text: String, baseline: Float, size: Float, color: Int) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create("serif", Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-            textSize = w * size
-            this.color = color
-        }
-        canvas.drawText(text, w / 2, baseline, paint)
-    }
-
-    // endregion
-
     private fun tint(color: Int, alpha: Int) =
         Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
@@ -348,8 +309,7 @@ class Artist(private val w: Float, private val h: Float, private val design: Des
     }
 
     private companion object {
-        /** Height of the date, as a share of the screen: below the lock-screen clock. */
-        const val TEXT_CENTER = 0.40f
+        const val ROSETTE_CENTER = 0.5f
         const val INNER_OCTAGRAM = 0.7654f
 
         val PALETTES = listOf(
