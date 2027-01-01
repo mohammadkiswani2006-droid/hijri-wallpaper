@@ -30,7 +30,7 @@ object Updater {
     /** The wallpaper without the date, or null if the user still has to pick a picture. Slow. */
     fun background(context: Context): Bitmap? {
         val settings = Settings(context)
-        if (!settings.dailyDesign) return Photo.load(context)
+        if (!settings.dailyDesign) return Photo.load(context, Photo.BACKGROUND)
         val size = screenSize(context)
         val design = Design.of(LocalDate.now().toEpochDay(), settings.skipped)
         return Artist(size.x.toFloat(), size.y.toFloat(), design).draw()
@@ -43,7 +43,7 @@ object Updater {
         if (!settings.enabled) return true
         val picture = if (settings.dailyDesign) "design${settings.skipped}" else "photo${settings.photoVersion}"
         val wanted = with(settings) {
-            listOf(LocalDate.now(), picture, adjustment, target, dateX, dateY, dateSize).joinToString("|")
+            listOf(LocalDate.now(), picture, adjustment, target, dateStyle.key).joinToString("|")
         }
         if (settings.applied == wanted) return true
 
@@ -57,12 +57,12 @@ object Updater {
             var set = true
             if (settings.target and WallpaperManager.FLAG_SYSTEM != 0) {
                 val home = background.copy(Bitmap.Config.ARGB_8888, true)
-                DateLabel.drawOnHome(Canvas(home), w, h, text, settings.dateX, settings.dateY, settings.dateSize)
+                DateLabel.drawOnHome(Canvas(home), w, h, text, settings.dateStyle)
                 set = manager.setBitmap(home, null, true, WallpaperManager.FLAG_SYSTEM) != 0
             }
             if (settings.target and WallpaperManager.FLAG_LOCK != 0) {
                 val lock = background.copy(Bitmap.Config.ARGB_8888, true)
-                DateLabel.drawOnLock(Canvas(lock), w, h, text, settings.dateSize)
+                DateLabel.drawOnLock(Canvas(lock), w, h, text, settings.dateStyle)
                 set = manager.setBitmap(lock, null, true, WallpaperManager.FLAG_LOCK) != 0 && set
             }
             if (set) settings.applied = wanted

@@ -13,14 +13,22 @@ import android.os.Build
 import java.io.File
 import kotlin.math.max
 
-/** The user's own wallpaper picture, kept as a clean copy so each day's date goes on afresh. */
+/** Pictures the user has picked, kept as clean copies cropped to the screen. */
 object Photo {
-    private fun file(context: Context) = File(context.filesDir, "photo.png")
+    /** The user's own wallpaper; each day's date goes on a fresh copy of it. */
+    const val BACKGROUND = "photo.png"
 
-    fun load(context: Context): Bitmap? = BitmapFactory.decodeFile(file(context).path)
+    /** A screenshot of the user's home screen, only used to help place the date. */
+    const val SCREENSHOT = "screenshot.png"
+
+    fun load(context: Context, name: String): Bitmap? = BitmapFactory.decodeFile(File(context.filesDir, name).path)
+
+    fun delete(context: Context, name: String) {
+        File(context.filesDir, name).delete()
+    }
 
     /** Copies the picture at [uri], cropped to fill a screen of [size]. Throws if it is unreadable. */
-    fun save(context: Context, uri: Uri, size: Point) {
+    fun save(context: Context, uri: Uri, size: Point, name: String) {
         val source = decode(context, uri, size)
         val scale = max(size.x / source.width.toFloat(), size.y / source.height.toFloat())
         val w = source.width * scale
@@ -30,9 +38,9 @@ object Photo {
         val cropped = Bitmap.createBitmap(size.x, size.y, Bitmap.Config.ARGB_8888)
         Canvas(cropped).drawBitmap(source, null, RectF(left, top, left + w, top + h), Paint(Paint.FILTER_BITMAP_FLAG))
 
-        val partial = File(context.filesDir, "photo.tmp")
+        val partial = File(context.filesDir, "$name.tmp")
         partial.outputStream().use { cropped.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        check(partial.renameTo(file(context)))
+        check(partial.renameTo(File(context.filesDir, name)))
     }
 
     private fun decode(context: Context, uri: Uri, size: Point): Bitmap {

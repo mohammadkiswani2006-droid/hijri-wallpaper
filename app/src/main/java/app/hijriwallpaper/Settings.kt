@@ -21,20 +21,20 @@ class Settings(context: Context) {
         get() = prefs.getInt("photoVersion", 0)
         set(value) = prefs.edit().putInt("photoVersion", value).apply()
 
-    /** Left end of the date on the home screen, as a share of the width. */
-    var dateX: Float
-        get() = prefs.getFloat("dateX", 0.375f)
-        set(value) = prefs.edit().putFloat("dateX", value.coerceIn(0.02f, 0.75f)).apply()
-
-    /** Baseline of the date on the home screen, as a share of the height. */
-    var dateY: Float
-        get() = prefs.getFloat("dateY", 0.203f)
-        set(value) = prefs.edit().putFloat("dateY", value.coerceIn(0.04f, 0.95f)).apply()
-
-    /** Date text size in percent. */
-    var dateSize: Int
-        get() = prefs.getInt("dateSize", 100)
-        set(value) = prefs.edit().putInt("dateSize", value).apply()
+    /** Starts out level with the date line of a text-style launcher, just to its right. */
+    var dateStyle: DateStyle
+        get() = DateStyle(
+            x = prefs.getFloat("dateX", 0.375f),
+            y = prefs.getFloat("dateY", HomeMock.DATE_LINE),
+            size = prefs.getInt("dateSize", 100),
+            bold = prefs.getBoolean("dateBold", true),
+        )
+        set(value) = prefs.edit()
+            .putFloat("dateX", value.x)
+            .putFloat("dateY", value.y)
+            .putInt("dateSize", value.size)
+            .putBoolean("dateBold", value.bold)
+            .apply()
 
     /** Days added to the calculated Hijri date, -2..2. */
     var adjustment: Int

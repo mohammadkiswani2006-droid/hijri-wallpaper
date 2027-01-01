@@ -2,12 +2,22 @@
 <resources>
     <string name="app_name">خلفية هجرية</string>
     <string name="preview_description">معاينة الخلفية مع التاريخ الهجري</string>
-    <string name="drag_hint">اسحب التاريخ بإصبعك لتغيير مكانه</string>
+    <string name="drag_hint">اسحب من أي مكان على الشاشة لتحريك التاريخ</string>
     <string name="enabled_switch">أظهر التاريخ الهجري</string>
     <string name="daily_switch">غيّر الخلفية كل يوم (اختياري)</string>
     <string name="target_home">الرئيسية</string>
     <string name="target_lock">القفل</string>
     <string name="target_both">الاثنتان</string>
+    <string name="place_date">حدّد مكان التاريخ وشكله</string>
+    <string name="move_left">تحريك لليسار</string>
+    <string name="move_right">تحريك لليمين</string>
+    <string name="move_up">تحريك لفوق</string>
+    <string name="move_down">تحريك لتحت</string>
+    <string name="bold">عريض</string>
+    <string name="use_screenshot">اعرض لقطة من شاشتي الحقيقية</string>
+    <string name="remove_screenshot">أزل لقطة الشاشة</string>
+    <string name="confirm">تأكيد المكان</string>
+    <string name="cancel">إلغاء</string>
     <string name="size_label">حجم الخط</string>
     <string name="adjust_label">صحّح التاريخ إذا فرق يوماً</string>
     <string name="adjust_minus">إنقاص يوم</string>
